@@ -96,7 +96,7 @@ CREATE TABLE IF NOT EXISTS "speeches" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
 	-- indexed
 	"user_id" uuid NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
-	"project_id" uuid REFERENCES "projects"("id") ON DELETE SET NULL,
+	"project_id" uuid REFERENCES "projects"("id") ON DELETE CASCADE,
 	"title" varchar NOT NULL,
 	"Intro" varchar NOT NULL,
 	"delivery_date" date NOT NULL,

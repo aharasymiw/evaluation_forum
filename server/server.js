@@ -1,4 +1,5 @@
 const express = require('express');
+require('dotenv').config();
 
 const { sessionValidator } = require('./modules/sessionValidator.js')
 
@@ -8,6 +9,7 @@ const speechesRouter = require('./routes/speeches.router.js');
 const usersRouter = require('./routes/users.router.js');
 
 const app = express();
+
 const PORT = process.env.PORT || 5001;
 
 app.use(express.static('build'));

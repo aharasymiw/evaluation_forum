@@ -1,3 +1,5 @@
+Replace axios with fetch
+
 Auth
   Session/Cookie Settings
     Delete cookie on window close

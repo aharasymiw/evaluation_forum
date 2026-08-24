@@ -1,8 +1,11 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
 const pool = require("../modules/pool.js");
 const { clearCookieByName, clearSessions, SESSIONS, validateUser } = require('../modules/sessionValidator.js')
 const { scrypt, randomInt, randomBytes, timingSafeEqual } = require("node:crypto");
+
+const { Resend } = require("resend");
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 // scrypt values per
 const COST = 16384;
@@ -146,30 +149,29 @@ router.post("/register", (req, res) => {
       .query(query, queryValues)
       .then((dbRes) => {
 
-        const sgMail = require('@sendgrid/mail')
-        sgMail.setApiKey(process.env.SENDGRID_API_KEY)
-        const msg = {
-          to: process.env.ENVIRONMENT = 'dev' ? process.env.SENDGRID_TEST_ADDRESS : email,
-          from: 'donotreply@evaluation.forum',
-          subject: 'Evaluation Forum registration verification code',
-          text: `\n\nYour registration verification code is: '${verificationCode}'.\n\nPlease do not share this code with anyone.\nWe will never ask you for this code over the phone or text message.`,
-          html: `
-                <div>
-                  <p>Your registration verification code is: <strong><em>${verificationCode}</em></strong>.<p>
-                  <p>Please do not share this code with anyone.<p>
-                  <p>We will never ask you for this code over the phone or text message.<p>
-                </div>
-                  `,
-        }
-        sgMail
-          .send(msg)
-          .then(() => {
-            console.log(`\n\nEmail account validation message sent to: ${email}\n`);
+        resend.emails
+          .send({
+            from: 'donotreply@evaluation.forum',
+            to: process.env.ENVIRONMENT === 'dev' ? process.env.RESEND_TEST_ADDRESS : email,
+            subject: 'Evaluation Forum registration verification code',
+            html: `
+                  <div>
+                    <p>Your registration verification code is: <strong><em>${verificationCode}</em></strong>.<p>
+                    <p>Please do not share this code with anyone.<p>
+                    <p>We will never ask you for this code over the phone or text message.<p>
+                  </div>
+                    `
+          })
+          .then(({ data, error }) => {
+            if (error) {
+              console.error(`Error sending verification email to ${email}:`, error);
+            } else {
+              console.log(`Verification email sent to ${email}, id: ${data.id}`);
+            }
           })
           .catch((error) => {
-            console.error(error);
-          })
-
+            console.error(`Error sending verification email to ${email}:`, error);
+          });
 
         let body = {
           id: dbRes.rows[0].id,
