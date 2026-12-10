@@ -1,5 +1,12 @@
-const express = require('express');
+const Sentry = require("@sentry/node");
+
+Sentry.init({
+  dsn: "https://838aa8298658358e2234101a0dacf63d@o4512579525083136.ingest.us.sentry.io/4512579557457920",
+});
+
 require('dotenv').config();
+
+const express = require('express');
 
 const { sessionValidator } = require('./modules/sessionValidator.js')
 
@@ -22,6 +29,9 @@ app.use('/api/auth', authRouter);
 app.use('/api/evals', evalsRouter);
 app.use('/api/speeches', speechesRouter);
 app.use('/api/users', usersRouter);
+app.get("/debug-sentry", function mainHandler(req, res) {
+  throw new Error("My first Sentry error!");
+});
 
 // Listen Server & Port
 app.listen(PORT, () => {

@@ -9,6 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@sentry/node": "^11.26.0",
+    "@sentry/react": "^11.26.0",
     "axios": "^1.8.4",
     "dotenv": "^17.4.2",
     "express": "^5.1.0",
